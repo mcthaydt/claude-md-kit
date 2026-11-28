@@ -19,8 +19,14 @@ if (process.argv[2] === '--install-settings') {
   settings.hooks ??= {};
   const before = JSON.stringify(settings.hooks);
   for (const [event, matcher] of Object.entries(EVENTS)) {
-    // An older launcher entry is replaced, so a new install also brings its matchers up to date.
-    const list = (settings.hooks[event] ?? []).filter((e) => !JSON.stringify(e).includes('kit-rules-launch.mjs'));
+    // An older launcher hook is replaced, so a new install also brings its matchers up to date; other hooks in the
+    // same entry stay, and only an entry left empty goes.
+    const ours = (h) => String(h?.command ?? '').includes('kit-rules-launch.mjs');
+    const list = (settings.hooks[event] ?? []).flatMap((e) => {
+      if (!Array.isArray(e?.hooks) || !e.hooks.some(ours)) return [e];
+      const rest = e.hooks.filter((h) => !ours(h));
+      return rest.length ? [{ ...e, hooks: rest }] : [];
+    });
     list.push({ ...(matcher ? { matcher } : {}), hooks: [{ type: 'command', command: COMMAND, timeout: 30 }] });
     settings.hooks[event] = list;
   }

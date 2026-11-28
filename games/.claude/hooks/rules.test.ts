@@ -398,7 +398,7 @@ describe('setup', () => {
     });
     test('it listens to every tool the repo settings check, and an older install is brought up to date', () => {
       const home = mkdtempSync(join(tmpdir(), 'kit-home-'));
-      const old = { hooks: { PreToolUse: [{ matcher: 'Bash|mcp__.*', hooks: [{ type: 'command', command: 'node "$HOME/.claude/hooks/kit-rules-launch.mjs"' }] }], Stop: [{ hooks: [{ type: 'command', command: 'echo mine' }] }] } };
+      const old = { hooks: { PreToolUse: [{ matcher: 'Bash|mcp__.*', hooks: [{ type: 'command', command: 'node "$HOME/.claude/hooks/kit-rules-launch.mjs"' }] }], Stop: [{ hooks: [{ type: 'command', command: 'echo mine' }, { type: 'command', command: 'node "$HOME/.claude/hooks/kit-rules-launch.mjs"' }] }] } };
       mkdirSync(join(home, '.claude')); writeFileSync(join(home, '.claude/settings.json'), JSON.stringify(old));
       const install = () => spawnSync('node', [script(), '--install-user'], { encoding: 'utf8', env: { ...process.env, HOME: home } }).stdout;
       expect(install()).toContain('Installed');
@@ -407,6 +407,7 @@ describe('setup', () => {
       const project = JSON.parse(readFileSync(SETTINGS, 'utf8')).hooks;
       for (const event of ['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop']) {
         const mine = user[event].filter((e: { hooks: { command: string }[] }) => JSON.stringify(e).includes('kit-rules-launch.mjs'));
+        expect(user[event].flatMap((e: { hooks: { command: string }[] }) => e.hooks).filter((h: { command: string }) => h.command.includes('kit-rules-launch.mjs'))).toHaveLength(1);
         expect(mine).toHaveLength(1);
         const theirs = project[event].find((e: { matcher?: string }) => e.matcher !== 'compact' && JSON.stringify(e).includes('rules.mjs'));
         expect([event, mine[0].matcher]).toEqual([event, theirs.matcher]);
