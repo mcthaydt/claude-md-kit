@@ -36,7 +36,8 @@ let cwd = process.cwd();
 try { cwd = JSON.parse(input).cwd || cwd; } catch {}
 cwd = resolve(cwd);
 const started = process.env.CLAUDE_PROJECT_DIR ? resolve(process.env.CLAUDE_PROJECT_DIR) : null;
-const hasHooks = (dir) => existsSync(join(dir, '.claude/hooks/rules.mjs'));
+// A repo is a git top folder with the hooks; a hooks folder inside another repo (a kit's template folder) is not one.
+const hasHooks = (dir) => existsSync(join(dir, '.claude/hooks/rules.mjs')) && existsSync(join(dir, '.git'));
 // The repo the cwd is in, found by walking up; else each repo one folder below the cwd.
 let inside = null;
 for (let dir = cwd; ; dir = dirname(dir)) {

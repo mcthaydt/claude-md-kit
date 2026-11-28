@@ -383,6 +383,19 @@ describe('setup', () => {
       expect(launch(join(repo, '.claude'), repo)).toBe(0);
       expect(launch(root, repo)).toBe(0);
     });
+    test('a hooks folder that is not a git repo (a kit template folder) is not run', () => {
+      const tpl = join(root, 'kit', 'apps');
+      mkdirSync(join(tpl, '.claude/hooks'), { recursive: true });
+      sh(join(root, 'kit'), 'git', 'init', '-q', '-b', 'main');
+      sh(join(root, 'kit'), 'git', 'remote', 'add', 'origin', 'https://github.com/o/kit.git');
+      copyFileSync(join(repo, '.claude/hooks/rules.mjs'), join(tpl, '.claude/hooks/rules.mjs'));
+      writeFileSync(join(tpl, '.claude/hooks/rules.json'), readFileSync(join(repo, '.claude/hooks/rules.json')));
+      const create = { hook_event_name: 'PreToolUse', tool_name: 'mcp__github__create_pull_request', tool_input: { owner: 'o', repo: 'kit', body: GOOD_BODY, draft: true } };
+      writeFileSync(join(tpl, 'CLAUDE.md'), CLAUDE_MD.replace('Requested by **Ann**', 'Requested by **[OWNER NAME]**'));
+      expect(launch(join(root, 'kit'), root, create)).toBe(0);
+      expect(launch(tpl, root, create)).toBe(0);
+      expect(launch(repo, root)).toBe(2);
+    });
     test('it listens to every tool the repo settings check, and an older install is brought up to date', () => {
       const home = mkdtempSync(join(tmpdir(), 'kit-home-'));
       const old = { hooks: { PreToolUse: [{ matcher: 'Bash|mcp__.*', hooks: [{ type: 'command', command: 'node "$HOME/.claude/hooks/kit-rules-launch.mjs"' }] }], Stop: [{ hooks: [{ type: 'command', command: 'echo mine' }] }] } };
