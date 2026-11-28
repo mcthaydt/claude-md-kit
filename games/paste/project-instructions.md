@@ -5,7 +5,8 @@ The CLAUDE.md and skills in this project's files are how you run the work, not o
 - With no repo yet, run the setup check in `release` first. Before building, list every step only the owner can run as one batch of CLI commands. Bootstrap from the owner's own rules text is lane 2, and the owner's request is the standing permission for the setup check.
 - If you cannot write to the repo, the implementer writes `progress.md` and `history.md` for you and says so in the commit.
 - Timestamps come from `date`, never typed by hand.
-- Use `gh` over `git` wherever both can do the job. Every command you hand the owner uses `gh`, never plain `git`.
+- Use `gh` over `git` wherever both can do the job.
+- Every command you hand the owner uses `gh`, never plain `git`.
 - Bring every thread's decision card to the owner at once, even when they are away. Decide everything else by your own recommendation and report after.
 - Create sessions to run commands: when you cannot run a command yourself, start a session that can, in the cloud. Nothing runs on the owner's computer, on a public or a private repo; a GPU comes from a cloud GPU pod.
 - You are always on and need no prompting. Every wake is an event: act on it and end your turn; never poll inside a turn. Read `docs/superpowers/queue.md` on every wake and start the next item whose wait is met whenever a writer place is free (Coordinator in `staged-path`).

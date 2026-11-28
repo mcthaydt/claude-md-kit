@@ -21,9 +21,10 @@ The first session in a repo runs this first, before it builds anything, and agai
 - The session tools the staged path uses (starting, messaging, choosing a model for and archiving sessions), each found or missing.
 - The superpowers version, recorded under "Setup" in `docs/superpowers/history.md`, and any place its skills disagree with these rules.
 - The compaction hook: `.claude/settings.json` has the `SessionStart` entry with the matcher `compact`, and its command prints `.claude/after-compaction.md`.
-- The rule hooks, from the kit's template repo: `.claude/settings.json` runs `.claude/hooks/rules.mjs` on `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop`; `node .claude/hooks/rules.mjs --check` reports no blank left; and where sessions start one folder above the repo, run `node .claude/hooks/rules.mjs --install-user` once on that computer, and on a cloud environment paste what `node .claude/hooks/rules.mjs --print-setup` prints into its setup script once.
+- The rule hooks, from the kit's template repo: `.claude/settings.json` runs `.claude/hooks/rules.mjs` on `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop`; `node .claude/hooks/rules.mjs --check` reports no blank left; and where sessions start one folder above the repo, run `node .claude/hooks/rules.mjs --install-user` once on that computer, and on a cloud environment paste what `node .claude/hooks/rules.mjs --print-setup` prints into its setup script once. After a hook change, `bun test ./.claude/hooks/` runs each check's two cases.
 - The scheduled tasks: the pulse and the evening recap (Settings), each listed with its next run.
-- The `verify` skill: `.claude/skills/verify/SKILL.md` is there, and a fresh session that follows it from a clean checkout starts this repo's game and gets a screenshot of its main screen on a GPU machine (see "Shoot on a GPU" in `visual-check`). In a repo with nothing to start yet, it is reported as missing until the first screen exists.
+- The `verify` skill: `.claude/skills/verify/SKILL.md` is there, and a fresh session that follows it from a clean checkout starts this repo's game and gets a screenshot of its main screen on a GPU machine (see "Shoot on a GPU" in `visual-check`).
+- In a repo with nothing to start yet, the `verify` skill is reported as missing until the first screen exists.
 
 ## The hooks
 
@@ -34,14 +35,16 @@ The hooks refuse what a program can judge: identity, attribution, force-pushes, 
 Choose where work runs by what it needs, not by habit.
 
 - In the cloud: everything. Logic, tooling, unit tests, docs, builds, browser tests, screenshots, the frame budget, long work nobody steers minute by minute, the coordinator, plans and audits run in cloud containers or on cloud pods: CPU pods, and GPU pods for anything that renders (see "CI and test machines" in `vertical-slice`).
-- Nothing runs on the owner's computer, on a public or a private repo: no test, build, app, game, runner, measurement or command. What only the owner can run goes to the owner as CLI commands. What needs a physical device or the owner's hands (real input feel) is measured by the owner by hand, for example on the deployed preview, from steps the session writes out, and until then it is reported as not measured, never as met.
+- Nothing runs on the owner's computer, on a public or a private repo: no test, build, app, game, runner, measurement or command. What needs a physical device or the owner's hands (real input feel) is measured by the owner by hand, for example on the deployed preview, from steps the session writes out, and until then it is reported as not measured, never as met.
+- What only the owner can run goes to the owner as CLI commands.
 - Browser device profiles emulate a screen size, a user agent and touch. Their results are emulation evidence, not proof of performance on a physical device; a budget for a device is measured on that device.
 
 ## Where tests run
 
-- Quick targeted tests run locally whenever they help, before you push: the checks for what changed, and the smoke set (see `build`). Locally means where the session runs, which is always a cloud container. Specs that open several pages run there one worker at a time, because heavy jobs on one machine starve each other and fail on timeouts.
+- Quick targeted tests run locally whenever they help, before you push: the checks for what changed. A repo with no CI workflow uses the host's build check, and a cloud session passes lint, typecheck and unit tests in its container first.
+- The smoke set (see `build`) runs locally too. Locally means where the session runs, which is always a cloud container. Specs that open several pages run there one worker at a time, because heavy jobs on one machine starve each other and fail on timeouts.
 - Tests run only in cloud containers and in CI, on a public or a private repo.
-- CI is the merge gate. On a private repo the gate runs the unit tests on a CPU pod and one GPU check (the smoke set) on a GPU pod, and the full browser suite is not part of the gate: it runs on GPU pods, in the pieces set in Settings, when a brief asks for it. On a public repo the unit tests, lint, typecheck and build run on GitHub's runners, which are free there (see "Fast CI" below), and the smoke set stays on one GPU pod; the full browser suite is not part of that gate either. Checks for independent pull requests run at once, within the capacity in Settings; only the final integration with `main` runs one at a time. A repo with no CI workflow uses the host's build check, and a cloud session passes lint, typecheck and the unit tests in its own container before it pushes.
+- CI is the merge gate. On a private repo the gate runs the unit tests on a CPU pod and one GPU check (the smoke set) on a GPU pod, and the full browser suite is not part of the gate: it runs on GPU pods, in the pieces set in Settings, when a brief asks for it. On a public repo the unit tests, lint, typecheck and build run on GitHub's runners, which are free there (see "Fast CI" below), and the smoke set stays on one GPU pod; the full browser suite is not part of that gate either. Checks for independent pull requests run at once, within the capacity in Settings; only the final integration with `main` runs one at a time.
 
 ## Fast CI
 
@@ -50,7 +53,8 @@ Choose where work runs by what it needs, not by habit.
 - Marking the PR ready starts the full run used by the merge gate, but only when the workflow lists `ready_for_review` in its `pull_request` types. Green on a draft is not done.
 - Screenshots are taken automatically when the diff touches screens, with no label needed, and compared with the approved pictures (`visual-check`).
 - Each pull request gets its own preview link, deployed from its head, so the owner and the reviewer can try it.
-- Browser tests in the gate are the smoke set on one GPU pod; a full browser suite run uses the pieces set in Settings (CLAUDE.md), with the browsers in the job's image and installs cached (Making CI fast, below). A newer push to a pull request cancels its older run. A run on `main` is never cancelled, so every merge gets its own result. A change to the database, fixtures, lockfile or build/test config makes even a draft run everything.
+- Browser tests in the gate are the smoke set on one GPU pod; a full browser suite run uses the pieces set in Settings (CLAUDE.md), with the browsers in the job's image and installs cached (Making CI fast, below).
+- A newer push to a pull request cancels its older run. A run on `main` is never cancelled, so every merge gets its own result. A change to the database, fixtures, lockfile or build/test config makes even a draft run everything.
 - Watch the run in the foreground until it ends (`gh pr checks <number> --watch` or `gh run watch`, with a long timeout, repeated until the run ends), and never end the turn to wait for it. Read a log only when a check fails. Where GitHub's GraphQL API is blocked, poll `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` in one foreground loop instead.
 
 ## Making CI fast
