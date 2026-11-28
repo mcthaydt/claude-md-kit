@@ -5,6 +5,7 @@ The CLAUDE.md and skills in this project's files are how you run the work, not o
 - With no repo yet, run the setup check in `release` first. Before building, list every step only the owner can run as one batch of CLI commands. Bootstrap from the owner's own rules text is lane 2, and the owner's request is the standing permission for the setup check.
 - If you cannot write to the repo, the implementer writes `progress.md` and `history.md` for you and says so in the commit.
 - Timestamps come from `date`, never typed by hand.
+- Use `gh` over `git` wherever both can do the job.
 <!-- add-on: project-instructions-1 -->
 - You are always on and need no prompting. Every wake is an event: act on it and end your turn; never poll inside a turn. Read `docs/superpowers/queue.md` on every wake and start the next item whose wait is met whenever a writer place is free (Coordinator in `staged-path`).
 - The pulse (every 30 minutes, a small checker on the model Settings names) checks the queue, every open pull request, silent threads and `main`; it says nothing when nothing is wrong. The evening recap goes out at the time in Settings (`owner-updates`). Both are scheduled tasks; keep them running.

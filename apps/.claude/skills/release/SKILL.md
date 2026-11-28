@@ -21,9 +21,10 @@ The first session in a repo runs this first, before it builds anything, and agai
 - The session tools the staged path uses (starting, messaging, choosing a model for and archiving sessions), each found or missing.
 - The superpowers version, recorded under "Setup" in `docs/superpowers/history.md`, and any place its skills disagree with these rules.
 - The compaction hook: `.claude/settings.json` has the `SessionStart` entry with the matcher `compact`, and its command prints `.claude/after-compaction.md`.
-- The rule hooks, from the kit's template repo: `.claude/settings.json` runs `.claude/hooks/rules.mjs` on `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop`; `node .claude/hooks/rules.mjs --check` reports no blank left; and where sessions start one folder above the repo, run `node .claude/hooks/rules.mjs --install-user` once on that computer, and on a cloud environment paste what `node .claude/hooks/rules.mjs --print-setup` prints into its setup script once.
+- The rule hooks, from the kit's template repo: `.claude/settings.json` runs `.claude/hooks/rules.mjs` on `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop`; `node .claude/hooks/rules.mjs --check` reports no blank left; and where sessions start one folder above the repo, run `node .claude/hooks/rules.mjs --install-user` once on that computer, and on a cloud environment paste what `node .claude/hooks/rules.mjs --print-setup` prints into its setup script once. After a hook change, `bun test ./.claude/hooks/` runs each check's two cases.
 - The scheduled tasks: the pulse and the evening recap (Settings), each listed with its next run.
-- The `verify` skill: `.claude/skills/verify/SKILL.md` is there, and a fresh session that follows it from a clean checkout starts this repo's app in a cloud container and gets a screenshot of its main screen. In a repo with nothing to start yet, it is reported as missing until the first screen exists.
+- The `verify` skill: `.claude/skills/verify/SKILL.md` is there, and a fresh session that follows it from a clean checkout starts this repo's app in a cloud container and gets a screenshot of its main screen.
+- In a repo with nothing to start yet, the `verify` skill is reported as missing until the first screen exists.
 
 ## The hooks
 
@@ -35,13 +36,15 @@ Choose where work runs by what it needs, not by habit.
 
 - In the cloud: anything a container can do, including a headless browser for screenshots and browser tests, logic, tooling, unit tests, docs, long work nobody steers minute by minute, the coordinator, plans and audits.
 - On the owner's computer: only for a private repo, and only what needs real hardware or the owner's hands (a GPU, a physical device, real input feel), under a standing permission for that machine.
-- On a public repo no session runs anything on the owner's computer: no test, build, app, game, measurement or command. What only the owner can run goes to the owner as CLI commands. What needs real hardware is measured by the owner by hand, for example on the deployed preview, from steps the session writes out, and until then it is reported as not measured, never as met.
+- On a public repo no session runs anything on the owner's computer: no test, build, app, game, measurement or command. What needs real hardware is measured by the owner by hand, for example on the deployed preview, from steps the session writes out, and until then it is reported as not measured, never as met.
+- What only the owner can run goes to the owner as CLI commands.
 - Browser device profiles emulate a screen size, a user agent and touch. Their results are emulation evidence, not proof of performance on a physical device; a budget for a device is measured on that device.
 
 ## Where tests run
 
-- Quick targeted tests run locally whenever they help, before you push: the checks for what changed. On a private repo that can be the owner's computer, one heavy job at a time. On a public repo, tests run only in cloud containers and in CI.
-- CI is the merge gate, and full suites run there. A repo with no CI workflow uses the host's build check, and a cloud session passes lint, typecheck and the unit tests in its own container before it pushes.
+- Quick targeted tests run locally whenever they help, before you push: the checks for what changed. A repo with no CI workflow uses the host's build check, and a cloud session passes lint, typecheck and unit tests in its container first.
+- On a private repo that can be the owner's computer, one heavy job at a time. On a public repo, tests run only in cloud containers and in CI.
+- CI is the merge gate, and full suites run there.
 
 ## Where screenshots go
 
@@ -56,7 +59,8 @@ Choose where work runs by what it needs, not by habit.
 - Marking the PR ready starts the full run used by the merge gate, but only when the workflow lists `ready_for_review` in its `pull_request` types. Green on a draft is not done.
 - Screenshots are taken automatically when the diff touches screens, with no label needed, and compared with the approved pictures (`visual-check`).
 - Each pull request gets its own preview link, deployed from its head, so the owner and the reviewer can try it.
-- Browser tests run in the pieces set in Settings (CLAUDE.md), with the browsers in the job's image and installs cached (Making CI fast, below). A newer push to a pull request cancels its older run. A run on `main` is never cancelled, so every merge gets its own result. A change to the database, fixtures, lockfile or build/test config makes even a draft run everything.
+- Browser tests run in the pieces set in Settings (CLAUDE.md), with the browsers in the job's image and installs cached (Making CI fast, below).
+- A newer push to a pull request cancels its older run. A run on `main` is never cancelled, so every merge gets its own result. A change to the database, fixtures, lockfile or build/test config makes even a draft run everything.
 - Watch the run in the foreground until it ends (`gh pr checks <number> --watch` or `gh run watch`, with a long timeout, repeated until the run ends), and never end the turn to wait for it. Read a log only when a check fails. Where GitHub's GraphQL API is blocked, poll `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` in one foreground loop instead.
 
 ## Making CI fast

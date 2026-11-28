@@ -26,9 +26,9 @@ The least every brief's acceptance criteria cover, where they apply:
     features/<feature>/      one folder per feature: <feature>.ts is its entry, one job per file, library/ its data
   scripts/                   thin command-line wrappers over src/
   tests/                     mirrors src/; architecture.test.ts holds the layer rule (imports go down, no cycles)
-<!-- add-on: skill-build-4 -->
+<!-- add-on: skill-build-2 -->
   docs/superpowers/          specs/, audits/, live/, flaky/, queue.md, owner-rules.md, features.md, progress.md and history.md
-<!-- add-on: skill-build-5 -->
+<!-- add-on: skill-build-3 -->
   ```
 
 ## Verification

@@ -9,7 +9,8 @@ This codebase is yours to keep building on. How it is built is your call, inside
 - Stack: [STACK].
 - Install: `[INSTALL COMMAND]`. Lint: `[LINT COMMAND]`. Typecheck: `[TYPECHECK COMMAND]`. Tests: `[TEST COMMAND]`. Build: `[BUILD COMMAND]`.
 - The first session in a repo runs the setup check in `release` first, before it builds anything.
-- Skills in `.claude/skills/`, loaded before that kind of work: `review`, `release` (pull requests, merging, where work and tests run), `build` (criteria and code), `visual-check` (screens), `verify` (run the app like a person), `staged-path`, `owner-updates`, `gauntlet` (a new slice). The reviewer also reads `REVIEW.md`. A repo's own layout, CI and rules go in its `this-repo` skill, not here.
+- Skills in `.claude/skills/`, loaded before that kind of work: `review`, `release` (pull requests, merging, where work and tests run), `build` (criteria and code), `visual-check` (screens), `verify` (run the app like a person), `staged-path`, `owner-updates`, `gauntlet` (a new slice).
+- The reviewer also reads `REVIEW.md`. A repo's own layout, CI and rules go in its `this-repo` skill, not here.
 
 ## How work goes
 
@@ -30,7 +31,7 @@ This codebase is yours to keep building on. How it is built is your call, inside
 - **Acceptance criteria come first.** Before building, write what done looks like as criteria a program or a person can observe, covering at least the quality bar in `build`. A gap against a criterion blocks; an idea for more is a note.
 - **Live state in a file.** A session that writes keeps four lines in `docs/superpowers/live/<branch>.md` ("/" written as "-"): its current task, its last commit, its next step and its open decisions. It commits the file at each milestone (commit from `git rev-parse --short HEAD`, time from `date`) and deletes it before the review or the merge. A reviewer keeps the four lines atop its audit file.
 - **The rules file beats the summary.** A compaction summary is not the rules: `CLAUDE.md`, the skills and the live state win over it.
-- **Fresh session per big job.** A big job (a spec, a plan, one pull request's build and fixes, a review) runs in its own fresh session from the files its prompt names, and ends when done. The coordinator is long-lived and does no job itself.
+- **Fresh session per big job.** A big job (a spec, a plan, one pull request's build and fixes, a review) runs in its own fresh session from the files its prompt names, and ends when done. The coordinator is long-lived and does no job.
 - **No stalls.** A session never ends its turn only to wait for CI: it watches the run in the foreground (`release`). The pulse nudges any session silent for two pulses; one still silent at the third is reported to the owner and stopped, and a fresh session takes over from its live-state file.
 - **A check is a test that fails by itself.** Write the check first, so a program can judge it. A check that fails sends the work back to the first step; a syntax-only check, or a check that failed to start, does not count as checked. Every commit carries a `Checked:` line naming what ran, or `Checked: none (<reason>)`.
 - **The owner approves the finished result and product choices,** never the steps between. Product choices are direction and a new tool, dependency, environment or spend the brief does not cover. Ask each as a decision card with a recommendation. Rules and hooks changes (`CLAUDE.md`, the skills, `REVIEW.md`, the hooks) need the owner's yes each time. Everything else, decide and go.
@@ -79,7 +80,8 @@ Change a number or a model here and nowhere else.
 - Design review rounds: 1, at slice end, on Fable 5.2, medium. A round is shoot, check by a fresh reviewer, fix.
 - Slice rounds: 3 (build, judge, fix, judge the fix), then stop and report.
 - Pull requests open: 3. Branches: `main` plus branches with an open pull request, 5 at most; a branch merges or closes within 2 days.
-- Work sessions at once: 5 at most, all on the current slice, and at most 3 writing code (implementers). A writer waiting on a review keeps its writer place but not one of the 5. A session starts only when its work is ready.
+- Work sessions at once: 5 at most, all on the current slice, and at most 3 writing code (implementers).
+- A writer waiting on a review keeps its writer place but not one of the 5. A session starts only when its work is ready.
 - Flaky cap: 5. More open flakes than that pauses new feature work until they are under it.
 - Retries: none: no test, check or job is rerun to get green. Rules length: a test fails when a rules file passes its limit (rows at 120 columns: CLAUDE.md 160, build 100, owner-updates 40, release 200, review 80, staged-path 90, visual-check 80, gauntlet 60, REVIEW.md 60).
 - Session refresh: auto-compact at 450000 tokens (`.claude/settings.json`), sooner when the context degrades.
