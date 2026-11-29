@@ -358,9 +358,9 @@ describe('setup', () => {
     });
     expect(launched.status).toBe(2);
   });
-  test('the kit ships prFlow.reviewers as a blank that --check reports', () => {
-    const kit = JSON.parse(readFileSync(`${HOOKS}/rules.json`, 'utf8'));
-    write('.claude/hooks/rules.json', JSON.stringify(kit));
+  test('an unfilled prFlow.reviewers blank is reported by --check', () => {
+    // The kit ships this blank (the website's kit-build test checks that); a project replaces it with its owner.
+    config({ prFlow: { reviewers: ['[OWNER GITHUB LOGIN]'] } });
     const r = spawnSync('node', [script(), '--check'], { cwd: repo, encoding: 'utf8' });
     expect([r.status, r.stdout]).toEqual([1, expect.stringContaining('[OWNER GITHUB LOGIN]')]);
   });
