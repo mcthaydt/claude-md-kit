@@ -11,7 +11,7 @@ The first session in a repo runs this first, before it builds anything, and agai
 
 - Every step only the owner can run (creating the repo, branch protection, credentials, and anything the sessions lack the access for, such as deleting branches), listed as one batch of CLI commands before building, so the owner is not needed mid-run.
 - The commands in Stack and checks (CLAUDE.md) run, and pass on `main`.
-- The CI gate described below: the workflow triggers (with `ready_for_review` on a public repo), the job that decides which checks apply, and the final aggregate gate job.
+- The CI gate below: its triggers, the diff rule that sizes each run, its Graphify token (a CI secret) and the gate job.
 - The gate is required by branch protection on `main`, which keeps every existing required check unless the owner authorizes its replacement.
 - Branch protection on `main` does not require branches to be up to date before merging, and every push to `main` starts a full run that no newer push cancels.
 - The merge queue: GitHub's, turned on for `main` where the repo can have one, with the workflow listing the `merge_group` trigger and the queue's merge method set to a merge commit; or reported as not available, so the session that merges runs the queue by hand.
@@ -46,24 +46,23 @@ Choose where work runs by what it needs, not by habit.
 ## Fast CI
 
 - Open every pull request as a draft; the implementer marks it ready for review as its last step, after its final push and after every review its lane calls for. Private repos use no draft rule for lane 1.
-- A draft gets a quick run: lint, typecheck and build in full, but only the tests the change reaches, stopping at the first failure.
-- Marking the PR ready starts the full run used by the merge gate, but only when the workflow lists `ready_for_review` in its `pull_request` types. Green on a draft is not done.
+- A pull request's run is sized to its change (Sized runs). A draft's run is the same but stops at the first failure, so its green stands when it is marked ready. Every push to `main` gets the full run.
 - Screenshots are taken automatically when the diff touches screens, with no label needed, and compared with the approved pictures (`visual-check`).
 - Each pull request gets its own preview link, deployed from its head, so the owner and the reviewer can try it.
 <!-- add-on: skill-release-4 -->
-- A newer push to a pull request cancels its older run. A run on `main` is never cancelled, so every merge gets its own result. A change to the database, fixtures, lockfile or build/test config makes even a draft run everything.
+- A newer push to a pull request cancels its older run. A run on `main` is never cancelled, so each merge gets one.
 - Watch the run in the foreground until it ends (`gh pr checks <number> --watch` or `gh run watch`, with a long timeout, repeated until the run ends), and never end the turn to wait for it. Read a log only when a check fails. Where GitHub's GraphQL API is blocked, poll `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` in one foreground loop instead.
 
 ## Making CI fast
 
-- The aim: a pull request gets its result in under 1 minute at the median and under 2 minutes at p95, without letting CI lie. The full suite runs before anything reaches `main`. Never hide a failure: no test, check or job is rerun, anywhere, no wider timeouts, no skipped tests; a check that needs a retry has a bug. Never check less: lint rules and required checks only stay or grow.
+- The aim: a pull request gets its result in under 1 minute at the median and under 2 minutes at p95, without letting CI lie. Never hide a failure: no test, check or job is rerun, anywhere, no wider timeouts, no skipped tests; a check that needs a retry has a bug. Never check less: lint rules and required checks only stay or grow.
 - Audit first, at the setup check and whenever the median misses the aim: pull the last 150 runs and split every job into waiting, setup and running, at p50 and p95. Fix the biggest bucket first.
 - The toolchain is the one the Default stack names. Before a switch, run old and new side by side and list anything the new one misses.
-- Lint, typecheck, build and tests run in parallel; only the final gate job waits, to collect them. Shards are filled by the test times `main` records, and together are shown to have run every file. Nothing a job can be given ready-made is installed in it: a browser job runs in an image pinned by digest.
+- Lint, typecheck, build and tests run in parallel; only the final gate job waits, to collect them. Shards are filled by the test times `main` records, and together are shown to have run every file they were given. Nothing a job can be given ready-made is installed in it: a browser job runs in an image pinned by digest.
 
-## Docs only
+## Sized runs
 
-A pull request that changes only `.md` files is lane 1, but its required check is never skipped: the workflow always runs, its first job decides from the diff which checks apply, and one final aggregate gate job passes only when every applicable check ran and passed. Specs, plans, audits and progress notes merge on green without the owner. Rules files (CLAUDE.md, the shared skills, `REVIEW.md`) are `.md` files too, but a change to them is lane 3 and needs the owner's yes.
+The diff against the base decides what runs, by allow lists, and any doubt runs everything. Only notes the product does not ship (`.md` at the root or under `.claude/`, `.md` and `.txt` under `docs/`): no tests. Only media the product ships, added or changed (pictures, video and audio; never `.svg`, a link, a golden or a fixture): lint, typecheck and build, only until the repo has goldens. Code: those three, then the tests the change reaches: the changed tests, every test Graphify links to a changed file (weak links too) or the test runner's import graph reaches from one, and every test that imports no product code. The diff starts at the commit Graphify's index was built from, so a stale index sees more changed files, never fewer. Everything runs on a change to the database, fixtures, lockfile, CI, test setup or build config, a changed file Graphify does not know, a code change that reaches no test, or any error. The required check is never skipped: the workflow always runs, each job prints what it chose and why, and one final aggregate gate job asks again and passes only when each applicable check passed and every selected test file ran. Notes are lane 1. Specs, plans, audits and progress notes merge on green without the owner. Rules files (CLAUDE.md, the shared skills, `REVIEW.md`) are `.md` files too, but a change to them is lane 3 and needs the owner's yes.
 
 ## Lanes and merging
 
