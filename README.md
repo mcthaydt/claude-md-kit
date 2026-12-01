@@ -7,3 +7,4 @@ The One prompt is on the base page. Paste it into a new Claude Code project with
 - `core/`: the text both kits share.
 - `apps/` and `games/`: each kit's files at the paths they go to in a project, with the blocks you paste in `paste/`.
 - `hooks/`: the rule hooks both kits use, with their tests: `bun test ./hooks/`.
+- `versions.json`: the version of Base, Apps and Games. Each kit's `.claude/kit-version.json` records the versions a project carries, so a project is behind when a number here is higher.
