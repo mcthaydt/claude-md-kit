@@ -56,7 +56,7 @@ Choose where work runs by what it needs, not by habit.
 - Open every pull request as a draft; the implementer marks it ready for review as its last step, after its final push and after every review its lane calls for. Private repos use no draft rule for lane 1.
 - A pull request's run is sized to its change (Sized runs). A draft's run is the same but stops at the first failure, so its green stands when it is marked ready. Every push to `main` gets the full run.
 - Screenshots are taken automatically when the diff touches screens, with no label needed, and compared with the approved pictures (`visual-check`).
-- Each pull request gets its own preview link, deployed from its head, so the owner and the reviewer can try it.
+- Each pull request gets its own preview link to try it, added at setup (Default stack); private repos keep it private.
 - Browser tests run in the pieces set in Settings (CLAUDE.md), with the browsers in the job's image and installs cached.
 - A newer push to a pull request cancels its older run. A run on `main` is never cancelled, so each merge gets one.
 - Watch the run in the foreground until it ends (`gh pr checks <number> --watch` or `gh run watch`, with a long timeout, repeated until the run ends), and never end the turn to wait for it. Read a log only when a check fails. Where GitHub's GraphQL API is blocked, poll `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` in one foreground loop instead.
