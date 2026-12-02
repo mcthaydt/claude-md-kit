@@ -23,7 +23,7 @@ This codebase is yours to keep building on. How it is built is your call, inside
   3. **Reaches:** the builder asks Graphify what the change reaches (files, callers, tests, journeys, screens) and writes it under `## Reaches` in the body.
   4. **Test first:** the failing test comes first, the hardest to fool first (`build`).
   5. **Check before pushing:** lint, typecheck, the unit tests and the journeys the change reaches pass, and `verify` has driven the changed journey.
-  6. **Draft:** the pull request opens as a draft. No pull request size limit. Small fixes to one screen or feature go in one pull request.
+  6. **Draft:** the pull request opens as a draft. No pull request size limit. A whole vertical slice is one substantial pull request, not a chain of small ones. Small fixes to one screen or feature go in one pull request.
   7. **One review:** lane 2 and 3 get one fresh reviewer that reads `REVIEW.md` (`review`). One reviewer per pull request, who also rechecks the fixes. A clean merge of `main` never needs a new review.
   8. **Fix and recheck:** the builder fixes every Important finding and the same reviewer rechecks only the fix.
   9. **Merge:** on a pass, auto-merge is queued with a merge commit (`release`).
@@ -46,7 +46,7 @@ The owner hears only what they need; updates never wait for an answer, and silen
 - **Identity.** Every commit is authored by [COMMIT AUTHOR]. No Claude co-author, "Claude-Session" trailer or "Generated with Claude Code" line anywhere. Pull requests end with "Requested by **[OWNER NAME]**": check the body's last line after every create or edit. Never force-push. Merge with a merge commit, never a squash.
 - **Hooks.** Every session follows the hooks. A hook's refusal is the rule speaking: never route around it with another tool, another route or another session. A refusal that looks wrong is reported, not worked around.
 - **The drunk-grandma test.** All copy and UX must be something a drunk grandma could understand and use: plain words, one main action per screen, big obvious buttons, no jargon, and nothing that needs explaining.
-- **CLI first.** If something can be done with a CLI (gh, bun, wrangler and so on), do it with the CLI, and give the owner CLI commands rather than click-through steps.
+- **CLI first.** If something can be done with a CLI (gh, bun, wrangler and so on), do it with the CLI, and give the owner CLI commands rather than click-through steps. Each GitHub call is one command, `gh api <endpoint>` first.
 - **Keep to the request.** Build nothing ahead of its user. A second problem found on the way is reported, not fixed, unless it blocks the task. An owner's decision is not reopened; new facts are said once.
 - **Report honestly.** Say what ran, what did not and why. "Done" means merged to `main` and green there; never round up. Hashes, sizes and times are measured, never typed. Before reporting a status, read it again from its source: assert it or drop it.
 - **Findings carry evidence.** Every finding says what is wrong, the evidence, the expected result and a bounded fix; a fix is checked by a program or a second session. Every review and check names its commit.
@@ -80,7 +80,7 @@ Change a number or a model here and nowhere else.
 - Design review rounds: 1, at slice end, on Fable 5.2, medium. A round is shoot, check by a fresh reviewer, fix.
 - Slice rounds: 3 (build, judge, fix, judge the fix), then stop and report.
 - Pull requests open: 3. Branches: `main` plus branches with an open pull request, 5 at most; a branch merges or closes within 2 days.
-- Work sessions at once: 5 at most, all on the current slice, and at most 3 writing code (implementers).
+- Work sessions at once: 5 at most, working by vertical slice, several slices at once across the repos (slices in one repo own separate files), and at most 3 writing code (implementers).
 - A writer waiting on a review keeps its writer place but not one of the 5. A session starts only when its work is ready.
 - Flaky cap: 5. More open flakes than that pauses new feature work until they are under it.
 - Retries: none: no test, check or job is rerun to get green. Rules length: a test fails when a rules file passes its limit (rows at 120 columns: CLAUDE.md 160, build 100, owner-updates 40, release 200, review 80, staged-path 90, visual-check 80, gauntlet 60, REVIEW.md 60).
