@@ -709,7 +709,7 @@ export function judge(input, judged = null) {
 
 function checkSetup(root) {
   const blanks = [];
-  for (const file of ['CLAUDE.md', '.claude/hooks/rules.json'])
+  for (const file of ['CLAUDE.md', '.claude/hooks/rules.json', '.claude/settings.json'])
     for (const m of (readText(join(root, file)) ?? '').matchAll(/\[[A-Z][A-Z0-9 _-]{2,}\]/g)) blanks.push(`${file}: ${m[0]}`);
   const hooks = JSON.parse(readText(join(root, '.claude/settings.json')) ?? '{}').hooks ?? {};
   for (const event of ['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop'])
