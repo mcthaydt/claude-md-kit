@@ -21,7 +21,7 @@ This codebase is yours to keep building on. How it is built is your call, inside
   2. **Plan:** A plan is written only when the approach is not obvious. Short plans live in the pull request body; the staged path puts them in the spec. Every plan is audited by a fresh session. The same auditor rechecks what changed. After 3 failed audits, the plan session tries one new approach, then the owner gets one card.
   3. **Reaches:** the builder asks Graphify what the change reaches (files, callers, tests, journeys, screens) and writes it under `## Reaches` in the body.
   4. **Test first:** the failing test comes first, the hardest to fool first (`build`).
-  5. **Check before pushing:** lint, typecheck, the unit tests and the journeys the change reaches pass, and `verify` has driven the changed journey.
+  5. **Check before pushing:** lint, typecheck, the unit tests and the journeys the change reaches pass, and `verify` has driven the changed journey. Every pull request carries a playable preview link, never deferred (`release`).
   6. **Draft:** the pull request opens as a draft. No pull request size limit. A whole vertical slice is one substantial pull request, not a chain of small ones. Small fixes to one screen or feature go in one pull request.
   7. **One review:** lane 2 and 3 get one fresh reviewer that reads `REVIEW.md` (`review`). One reviewer per pull request, who also rechecks the fixes. A clean merge of `main` never needs a new review.
   8. **Fix and recheck:** the builder fixes every Important finding and the same reviewer rechecks only the fix.
