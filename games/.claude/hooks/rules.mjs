@@ -714,7 +714,7 @@ function checkSetup(root) {
   const hooks = JSON.parse(readText(join(root, '.claude/settings.json')) ?? '{}').hooks ?? {};
   for (const event of ['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop'])
     if (!JSON.stringify(hooks[event] ?? []).includes('.claude/hooks/rules.mjs')) blanks.push(`.claude/settings.json: no ${event} hook runs rules.mjs`);
-  console.log(blanks.length ? `Left to fill:\n- ${blanks.join('\n- ')}` : 'No blank left.');
+  console.log(blanks.length ? `Left to fill:\n- ${[...new Set(blanks)].join('\n- ')}` : 'No blank left.');
   return blanks.length ? 1 : 0;
 }
 

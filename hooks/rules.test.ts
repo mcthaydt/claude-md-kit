@@ -529,9 +529,10 @@ describe('setup', () => {
     expect([r.status, r.stdout]).toEqual([1, expect.stringContaining('[COMMIT AUTHOR]')]);
     write('CLAUDE.md', CLAUDE_MD);
     const settings = JSON.parse(readFileSync(SETTINGS, 'utf8'));
-    write('.claude/settings.json', JSON.stringify({ ...settings, permissions: { allow: ['Bash(gh api repos/[GITHUB OWNER]/*)'] } }));
+    write('.claude/settings.json', JSON.stringify({ ...settings, permissions: { allow: ['Bash(gh api repos/[GITHUB OWNER]/*)', 'Bash(gh api "repos/[GITHUB OWNER]/*)'] } }));
     const s = spawnSync('node', [script(), '--check'], { cwd: repo, encoding: 'utf8' });
     expect([s.status, s.stdout]).toEqual([1, expect.stringContaining('.claude/settings.json: [GITHUB OWNER]')]);
+    expect(s.stdout.split('.claude/settings.json: [GITHUB OWNER]').length).toBe(2);
     write('.claude/settings.json', JSON.stringify({ ...settings, permissions: { allow: ['Bash(gh api repos/ann/*)'] } }));
     expect(spawnSync('node', [script(), '--check'], { cwd: repo, encoding: 'utf8' }).stdout).toContain('No blank left.');
   });
