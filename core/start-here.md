@@ -2,7 +2,7 @@ Complete repository workflow: one loop per pull request, test first, one review,
 
 The quick way: copy the One prompt block below, fill in its three blanks, and paste it as the first message in a new Claude project. It asks for everything only you can give (accounts, access, money) at the start, as one batch of decision cards, then sets the whole project up and starts work with no more prompting.
 
-The rules are one shared core, this page, plus an add-on for apps or for games. The add-ons hold only what is different, each on its own page, CLAUDE.md - Apps and CLAUDE.md - Games, linked under Related prompts at the end of this page. The One prompt fetches every file, the base and the right add-on already put together and the hook files included, from the kit's template repo, github.com/mcthaydt/claude-md-kit, at the tag it names. Use one kit per repo, not both.
+The rules are one shared core, this page, plus an add-on for apps or for games. The add-ons hold only what is different, each on its own page, CLAUDE.md - Apps and CLAUDE.md - Games, linked under Related prompts at the end of this page. The One prompt fetches every file, the base and the right add-on already put together and the hook files included, from the kit's template repo, github.com/mcthaydt/claude-md-kit, at the commit it names. Use one kit per repo, not both.
 
 By hand instead:
 
