@@ -14,6 +14,7 @@ The reviewer reads this file from `main`, never from the pull request being judg
 
 Contrast, overlap between controls, sizes, positions and how much shows through a panel are measured from the pixels at the 3 sizes of the device matrix. Judge by eye only what cannot be measured.
 
+<!-- add-on: review-md-2 -->
 ## Standing rules
 
 - Every journey creates, reads, updates and deletes what a person can make in it, and the journey tests cover all four.
