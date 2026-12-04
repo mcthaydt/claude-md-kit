@@ -518,6 +518,8 @@ const GATED_MUTATIONS = /\b(mergePullRequest|enablePullRequestAutoMerge|markPull
 const PR_MUTATIONS = /\b(createPullRequest|updatePullRequest|createRef|updateRef|deleteRef)\b/;
 const GATED_REST = /^(?:repos\/)?([^/]+)\/([^/]+)\/pulls\/(\d+)\/(merge|ccr\/auto_merge|ccr\/ready_for_review)$/;
 const CREATE_FIELDS = ['title', 'head', 'head_repo', 'base', 'body', 'draft', 'maintainer_can_modify'];
+// The only fields a session may change on its own open pull request over REST (the owner's card, 2026-12-04 15:39 UTC).
+const EDIT_FIELDS = ['title', 'body'];
 const AROUND = 'Use gh pr and git push for pull requests, merges and branches, so the hooks can check them.';
 const UNSEEN = 'so they cannot check the review a merge needs. Write it out in the command (a variable in double quotes), or use gh pr merge --merge.';
 
@@ -603,6 +605,31 @@ function apiChecks(ctx, cwd, inRepo, ghRepo, given, givenDynamic, stdin, refuse)
     const b = last('body'); const d = last('draft');
     const body = !b || b.dyn ? null : !b.raw && b.value.startsWith('@') ? read(b.value.slice(1), false) : b.value;
     createChecks(ctx, body, !!d && !d.raw && !d.dyn && d.value === 'true', slugOf(ctx.root), refuse);
+    return;
+  }
+  // Editing a pull request's title or body (PATCH repos/<owner>/<repo>/pulls/<n>), since gh pr edit needs GraphQL,
+  // which some hosts refuse (the owner's card, 2026-12-04 15:39 UTC: sessions edit the text of pull requests they
+  // opened). Only title and body, only on the pull request whose head is this folder's branch, and the new body meets
+  // the same checks as one given at create. Closing, reopening or retargeting still goes through gh pr.
+  const edit = /^repos\/[^/]+\/[^/]+\/pulls\/(\d+)$/.exec(path);
+  if (!gated && owner && edit && method === 'PATCH' && !methodDyn) {
+    if (inputs.length || endpoint.includes('?'))
+      return refuse('prBody', 'Edit the pull request with -f and -F fields (-F body=@<file>), with no --input and no ? in the route, so the hooks can read it.');
+    const other = fields.find((f) => !EDIT_FIELDS.includes(f.key));
+    if (other) return refuse('bypassFlags', `Only the title and body of a pull request are edited over gh api, not ${other.key}. ${AROUND}`);
+    if (!fields.length) return refuse('prBody', 'Give the title or body to change.');
+    if (EDIT_FIELDS.some((key) => fields.filter((f) => f.key === key).length > 1))
+      return refuse('prBody', 'Give title and body once each, so the hooks read the values gh sends.');
+    const branch = git(ctx.cwd, 'branch', '--show-current');
+    const slug = slugOf(ctx.root);
+    const pr = restJson(cwd, `repos/${slug}/pulls/${edit[1]}`);
+    const head = pr?.head?.ref;
+    // The branch must be this repository's own (a fork can use the same name) and the pull request still open (a
+    // closed one's branch name can be reused).
+    if (!branch || head !== branch || !sameSlug(pr?.head?.repo?.full_name, slug) || pr?.state !== 'open')
+      return refuse('prFlow', `Edit only the open pull request this session opened: #${edit[1]} is ${pr?.state ?? 'unreadable'}, from ${pr?.head?.repo?.full_name ?? '?'}:${head ?? '?'}; this folder is ${slug}:${branch || 'no branch'}.`);
+    const b = fields.find((f) => f.key === 'body');
+    if (b) bodyChecks(ctx, b.dyn ? null : !b.raw && b.value.startsWith('@') ? read(b.value.slice(1), false) : b.value, refuse);
     return;
   }
   if (!gated) {

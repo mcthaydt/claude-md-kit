@@ -268,6 +268,36 @@ describe('ready and merge', () => {
     'pr view': { number: 5, headRefName: 'feature', headRefOid: head, body: GOOD_BODY, reviews: [], files: [],
       comments: comments.map((body, n) => ({ body, createdAt: `2026-01-0${n + 1}T00:00:00Z`, ...BY_ANN })), ...extra },
   });
+  test('prBody: a session edits the title and body of its own pull request over gh api, and nothing else', () => {
+    write('good.md', GOOD_BODY); write('bad.md', 'no sections\n\nRequested by **Ann**');
+    const pr = (ref: string, repo = 'o/r', state = 'open') => ({ 'api repos/o/r/pulls/5': { number: 5, state, head: { ref, repo: { full_name: repo } } } });
+    const mine = pr('feature');
+    const theirs = pr('other');
+    const edit = (fields: string, gh: object = mine) => refused(bash(`gh api -X PATCH repos/o/r/pulls/5 ${fields}`, gh));
+    expect(edit('-F body=@good.md')).toBe(false);
+    expect(edit('-f title="New title"')).toBe(false);
+    expect(edit(`-f title=x -f body='${GOOD_BODY}'`)).toBe(false);
+    expect(refused(bash('cd / && gh api -X PATCH repos/o/r/pulls/5 -F body=@' + join(repo, 'good.md'), mine))).toBe(false);
+    // The new body meets the create checks.
+    expect(edit('-F body=@bad.md')).toBe(true);
+    expect(edit(`-f body='${GOOD_BODY}\n\nGenerated with Claude Code'`)).toBe(true);
+    expect(edit('-f body="$BODY"')).toBe(true);
+    // Only this folder's own pull request, read from GitHub.
+    expect(edit('-F body=@good.md', theirs)).toBe(true);
+    expect(edit('-F body=@good.md', {})).toBe(true);
+    // Review 2's nit: a fork's branch of the same name, and a closed pull request whose branch name came back.
+    expect(edit('-F body=@good.md', pr('feature', 'stranger/r'))).toBe(true);
+    expect(edit('-F body=@good.md', pr('feature', 'o/r', 'closed'))).toBe(true);
+    // Only title and body: closing, retargeting or anything else still goes through gh pr.
+    expect(edit('-f state=closed')).toBe(true);
+    expect(edit('-f title=x -f base=other')).toBe(true);
+    expect(edit('')).toBe(true);
+    expect(edit('-F body=@good.md -F body=@bad.md')).toBe(true);
+    expect(edit('-F body=@good.md --input pr.json')).toBe(true);
+    expect(refused(bash("gh api -X PATCH 'repos/o/r/pulls/5?state=closed' -F body=@good.md", mine))).toBe(true);
+    expect(refused(bash('M=PATCH && gh api -X "$M" repos/o/r/pulls/5 -F body=@good.md', mine))).toBe(true);
+    expect(refused(bash('gh api -X PUT repos/o/r/pulls/5 -F body=@good.md', mine))).toBe(true);
+  });
   test('prFlow: lane 2 needs the newest verdict on the head to be a PASS', () => {
     const a = commit('src/a.ts', 'a');
     expect(refused(bash('gh pr ready 5', view(a, [`**${a.slice(0, 7)} PASS**`])))).toBe(false);
