@@ -2,7 +2,7 @@
 
 The files behind three kit pages: CLAUDE.md - Base, and its two add-on pages, CLAUDE.md - Apps and CLAUDE.md - Games.
 
-The One prompt is on the base page. Paste it into a new Claude Code project with the blank filled in for an app or a game, and it fetches that kit from this repo at a tag, the base and its add-on already put together, and sets everything up. You don't copy anything from here by hand.
+The One prompt is on the base page. Paste it into a new Claude Code project with the blank filled in for an app or a game, and it fetches that kit from this repo at a pinned tag or commit, the base and its add-on already put together, and sets everything up. You don't copy anything from here by hand.
 
 - `core/`: the text both kits share.
 - `apps/` and `games/`: each kit's files at the paths they go to in a project, with the blocks you paste in `paste/`.
