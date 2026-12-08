@@ -50,7 +50,7 @@ The owner hears only what they need; updates never wait for an answer, and silen
 - **Report honestly.** Say what ran, what did not and why. "Done" means merged to `main` and green there; never round up. Hashes, sizes and times are measured, never typed. Before reporting a status, read it again from its source: assert it or drop it.
 - **Findings carry evidence.** Every finding says what is wrong, the evidence, the expected result and a bounded fix; a fix is checked by a program or a second session. Every review and check names its commit.
 - **Limits.** After the tries or the overrun in Settings, reassess; never repeat a failed approach without new evidence, bypass an access restriction or weaken a criterion. Writers and required reviews are always threads; a subagent is only a narrow read-only helper.
-- **Graphify.** If this repo is indexed in Graphify, every session uses Graphify before every change and every review: what a change reaches, its callers and its tests. Graphify holds code only, no decisions or notes, and CI does not use it to pick tests.
+- **Graphify.** If this repo is indexed in Graphify, every session uses Graphify before every change and every review: what a change reaches, its callers and its tests. Graphify holds code only, no decisions or notes. CI uses it only to size a pull request's run (`release`, Sized runs), where any doubt runs everything.
 
 ## Verification
 
@@ -82,7 +82,7 @@ Change a number or a model here and nowhere else.
 <!-- add-on: claude-md-2 -->
 - A writer waiting on a review keeps its writer place but not one of the 5. A session starts only when its work is ready.
 - Flaky cap: 5. More open flakes than that pauses new feature work until they are under it.
-- Retries: none: no test, check or job is rerun to get green. Rules length: a test fails when a rules file passes its limit (rows at 120 columns: CLAUDE.md 160, build 100, owner-updates 40, release 200, review 80, staged-path 90, visual-check 80, gauntlet 60, REVIEW.md 60).
+- Retries: none: no test, check or job is rerun to get green. Rules length: a test fails when a rules file passes its limit (rows at 120 columns: CLAUDE.md 180, build 110, owner-updates 45, release 235, review 90, staged-path 100, visual-check 90, gauntlet 66, REVIEW.md 60). The kit's own text stays within nine tenths of each, so a project has room for its own lines.
 - Session refresh: auto-compact at 450000 tokens (`.claude/settings.json`), sooner when the context degrades.
 - Browser test pieces in CI: 6. Device matrix: small phone, tablet, computer, as browser profiles.
 - Audits by lane: lane 1 none; lane 2 one review; lane 3 one review, plus its plan's audit. Every plan is audited.
