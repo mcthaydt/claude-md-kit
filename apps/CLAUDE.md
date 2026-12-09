@@ -34,7 +34,7 @@ This codebase is yours to keep building on. How it is built is your call, inside
 - **Fresh session per big job.** A big job (a spec, a plan, one pull request's build and fixes, a review) runs in its own fresh session from the files its prompt names, and ends when done. The coordinator is long-lived and does no job.
 - **No stalls.** A session never ends its turn only to wait for CI: it watches the run in the foreground (`release`). The pulse nudges any session silent for two pulses; one still silent at the third is reported to the owner and stopped, and a fresh session takes over from its live-state file.
 - **A check is a test that fails by itself.** Write the check first, so a program can judge it. A check that fails sends the work back to the first step; a syntax-only check, or a check that failed to start, does not count as checked. Every commit carries a `Checked:` line naming what ran, or `Checked: none (<reason>)`.
-- **The owner approves the finished result and product choices,** never the steps between. Product choices are direction and a new tool, dependency, environment or spend the brief does not cover. Ask each as a decision card with a recommendation. Rules and hooks changes (`CLAUDE.md`, the skills, `REVIEW.md`, the hooks) need the owner's yes each time. A part over its line budget is split, never sent to the owner. Everything else, decide and go.
+- **The owner approves the finished result and product choices,** never the steps between. Product choices are direction and a new tool, dependency, environment or spend the brief does not cover. Ask each as a decision card with a recommendation. Rules and hooks changes (`CLAUDE.md`, the skills, `REVIEW.md`, the hooks) need the owner's yes each time. Work over a size budget the repo sets is split, never sent to the owner. Everything else, decide and go.
 - **Three different yeses.** **Product approval** settles a choice. **Merge permission** follows the lane. **Permission to act outside the repo** (a release or tag, a credential, money, a real device) is asked by name, then kept with its scope under "Standing permissions" in `docs/superpowers/history.md`.
 
 ## Owner visibility and early steering
@@ -80,7 +80,7 @@ Change a number or a model here and nowhere else.
 - Design review rounds: 1, at slice end, on Fable 5.2, medium. A round is shoot, check by a fresh reviewer, fix.
 - Critique rounds: 2 per piece (build, judge, fix, judge the fix); what is left becomes a queue row, not a wait.
 - Pull requests open: 3. Branches: `main` plus branches with an open pull request, 5 at most; a branch merges or closes within 2 days.
-- Work sessions at once: 5 at most, all on the current slice, and at most 3 writing code (implementers).
+- Work sessions at once: 5 at most, on the slice being built and the slice end before it, and at most 3 writing code (implementers).
 - A writer waiting on a review keeps its writer place but not one of the 5. A session starts only when its work is ready.
 - Flaky cap: 5. More open flakes than that pauses new feature work until they are under it.
 - Retries: none: no test, check or job is rerun to get green. Rules length: a test fails when a rules file passes its limit (rows at 120 columns: CLAUDE.md 180, build 110, owner-updates 45, release 235, review 90, staged-path 100, visual-check 90, gauntlet 66, REVIEW.md 60). The kit's own text stays within nine tenths of each, so a project has room for its own lines.
