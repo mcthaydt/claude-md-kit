@@ -78,7 +78,7 @@ Change a number or a model here and nowhere else.
 - Pulse: every 30 minutes, run by a Haiku 5.5 checker. A pulse that finds nothing wrong says nothing.
 - Tries per problem: 3. Overrun: twice the duration the brief estimated. Then reassess and report the new outlook.
 - Design review rounds: 1, at slice end, on Fable 5.2, medium. A round is shoot, check by a fresh reviewer, fix.
-- Slice rounds: 3 (build, judge, fix, judge the fix), then stop and report.
+- Critique rounds: 2 per piece (build, judge, fix, judge the fix); what is left becomes a queue row, not a wait.
 - Pull requests open: 3. Branches: `main` plus branches with an open pull request, 5 at most; a branch merges or closes within 2 days.
 - Work sessions at once: 5 at most, all on the current slice, and at most 3 writing code (implementers).
 - A writer waiting on a review keeps its writer place but not one of the 5. A session starts only when its work is ready.
