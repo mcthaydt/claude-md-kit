@@ -50,7 +50,7 @@ Choose where work runs by what it needs, not by habit.
 ## Fast CI
 
 - Open every pull request as a draft; the implementer marks it ready for review as its last step, after its final push and after every review its lane calls for. Private repos use no draft rule for lane 1.
-- A pull request's run is sized to its change (Sized runs). A draft's run is the same but stops at the first failure, so its green stands when it is marked ready. Every push to `main` gets the full run.
+- A pull request's run is sized to its change (Sized runs). A draft's run is the same, so its green stands when it is marked ready. No failing job or shard cancels the others. Every push to `main` gets the full run.
 - Screenshots are taken automatically when the diff touches screens, with no label needed, and compared with the approved pictures (`visual-check`).
 - Each pull request gets its own preview link, atop its text and as a deployment (Default stack); private stays private.
 - Browser tests in the gate are the smoke set on one GPU pod; a full browser suite run uses the pieces set in Settings (CLAUDE.md), with the browsers in the job's image and installs cached.
