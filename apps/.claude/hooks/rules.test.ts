@@ -661,12 +661,27 @@ describe('verdicts from audit files: line 1 of an audit file the pull request ch
     write('src/b.ts', 'b');
     const mixed = audit(`${s(parent)} PASS`);
     expect(ready(view(mixed, ['src/a.ts', 'src/b.ts', G, AUDIT]))).toBe(true);
+    // A verdict riding in with another notes file: covers() lets it through, so only the audit-only guard refuses.
+    const base = g('rev-parse', 'HEAD');
+    write('docs/superpowers/progress.md', 'p');
+    expect(ready(view(audit(`${s(base)} PASS`), ['src/a.ts', 'src/b.ts', G, AUDIT, 'docs/superpowers/progress.md']))).toBe(true);
     // A merge commit that itself changes the audit file.
     g('checkout', '-q', '-b', 'side'); const side = audit(`${s(mixed)} FAIL: 1 important`);
-    g('checkout', '-q', 'feature'); commit('docs/superpowers/progress.md', 'p');
+    g('checkout', '-q', 'feature'); commit('docs/superpowers/progress.md', 'p2');
     g('merge', '-q', '--no-ff', '--no-commit', side); write(AUDIT, `${s(mixed)} PASS\n`); g('add', '-A');
     g('commit', '-q', '-m', 'Merge side\n\nChecked: none (test)');
     expect(ready(view(g('rev-parse', 'HEAD'), ['src/a.ts', 'src/b.ts', G, AUDIT, 'docs/superpowers/progress.md']))).toBe(true);
+  });
+  test('I1: a clean merge of main that brings line 1 from main counts for nothing', () => {
+    // The merge commit is the file's last change and covers() passes a clean merge, so only the merge guard refuses.
+    const body = '\n\n1\n2\n3\n4\n5\n6\n7\n8\n';
+    g('checkout', '-q', 'main'); commit(AUDIT, `# old${body}end\n`);
+    g('push', '-q', 'origin', 'main'); g('checkout', '-q', 'feature'); g('merge', '-q', '--ff-only', 'main');
+    const a = commit('src/a.ts', 'a');
+    commit(AUDIT, `# old${body}end, changed on the branch\n`);
+    g('checkout', '-q', 'main'); commit(AUDIT, `${s(a)} PASS${body}end\n`);
+    g('push', '-q', 'origin', 'main'); g('checkout', '-q', 'feature'); g('merge', '-q', '--no-edit', 'main');
+    expect(ready(view(g('rev-parse', 'HEAD'), ['src/a.ts', AUDIT]))).toBe(true);
   });
 });
 
