@@ -3,14 +3,24 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const versions = JSON.parse(read('versions.json'));
+const RETIRED_OR_PRIVATE = /\.claude\/|merge_group|rules\.mjs|graphify|superpowers(?!\/)|ruken|mcthaydt/i;
+
+function assertClean(path: string, allowSlots = false) {
+  const text = read(path).replaceAll('github.com/mcthaydt/claude-md-kit', '');
+  expect(text).not.toMatch(RETIRED_OR_PRIVATE);
+  if (!allowSlots) expect(text).not.toContain('<!-- add-on:');
+}
 
 test('the distribution contains only current templates', () => {
   expect(versions).toEqual({ base: 22, apps: 15, games: 12 });
   expect(existsSync('hooks')).toBe(false);
-  expect(readdirSync('core').sort()).toEqual([
+  const coreFiles = readdirSync('core').sort();
+  expect(coreFiles).toEqual([
     'agents-md.md', 'claude-md.md', 'one-prompt.md', 'owner-rules-md.md',
     'queue-md.md', 'review-md.md', 'start-here.md'
   ]);
+  assertClean('README.md');
+  for (const file of coreFiles) assertClean(`core/${file}`, true);
 });
 
 for (const kit of ['apps', 'games']) {
@@ -22,10 +32,7 @@ for (const kit of ['apps', 'games']) {
       'paste/default-stack.md', 'paste/one-prompt.md'];
     expect(paths.sort()).toEqual(expected.map(path => `${kit}/${path}`).sort());
     expect(JSON.parse(read(`${kit}/.agents/kit-version.json`))).toEqual({ base: versions.base, [kit]: versions[kit] });
-    for (const path of paths) {
-      const text = read(path).replaceAll('github.com/mcthaydt/claude-md-kit', '');
-      expect(text).not.toMatch(/<!-- add-on:|\.claude\/|merge_group|rules\.mjs|graphify|superpowers(?!\/)|ruken|mcthaydt/i);
-    }
+    for (const path of paths) assertClean(path);
     expect(read(`${kit}/paste/one-prompt.md`)).toContain(`tag v${versions.base}`);
     expect(read(`${kit}/CLAUDE.md`)).toBe(read('core/claude-md.md'));
     const agents = read(`${kit}/AGENTS.md`);
