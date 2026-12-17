@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const versions = JSON.parse(read('versions.json'));
-const RETIRED_OR_PRIVATE = /\.claude\/|merge_group|rules\.mjs|graphify|superpowers(?!\/)|ruken|mcthaydt/i;
+const RETIRED_OR_PRIVATE = /\.claude\/|merge_group|rules\.mjs|graphify|superpowers|ruken|mcthaydt/i;
 
 function assertClean(path: string, allowSlots = false) {
   const text = read(path).replaceAll('github.com/mcthaydt/claude-md-kit', '');
@@ -28,7 +28,7 @@ for (const kit of ['apps', 'games']) {
     const paths = readdirSync(kit, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`);
     const expected = ['.agents/kit-version.json', 'AGENTS.md', 'CLAUDE.md', 'REVIEW.md',
-      'docs/superpowers/owner-rules.md', 'docs/superpowers/queue.md',
+      'docs/owner-rules.md', 'docs/queue.md',
       'paste/default-stack.md', 'paste/one-prompt.md'];
     expect(paths.sort()).toEqual(expected.map(path => `${kit}/${path}`).sort());
     expect(JSON.parse(read(`${kit}/.agents/kit-version.json`))).toEqual({ base: versions.base, [kit]: versions[kit] });

@@ -25,7 +25,7 @@ Global # Model preferences override pstack defaults.
 
 ## Never Block on the Human
 
-Follow docs/superpowers/queue.md in order and consult docs/superpowers/owner-rules.md for decisions. Finish reversible work without waiting for routine confirmation.
+Follow docs/queue.md in order and consult docs/owner-rules.md for decisions. Finish reversible work without waiting for routine confirmation.
 
 - Get approval for new product direction and show mockups at real device sizes for approval before building new screens.
 - Ask before adding dependencies, changing workflows or protections, spending money or changing accounts.

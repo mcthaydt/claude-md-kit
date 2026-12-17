@@ -10,7 +10,7 @@ For manual setup, review `paste/default-stack.md`, then copy the five Markdown f
 
 - `AGENTS.md` defines how agents work. `CLAUDE.md` points Claude Code to it.
 - `REVIEW.md` describes how to report and re-check findings.
-- `docs/superpowers/queue.md` tracks upcoming work and `docs/superpowers/owner-rules.md` records decisions.
+- `docs/queue.md` tracks upcoming work and `docs/owner-rules.md` records decisions.
 - `core/` holds shared source text with insertion markers. Use the assembled directories for projects.
 - Compare the two numbers in each project's version file with `versions.json` to check for updates.
 
