@@ -1,0 +1,66 @@
+# [PROJECT]
+
+Purpose: [WHAT IT IS FOR]
+
+Stack: [STACK]
+
+## Local verification
+
+- Install with `[INSTALL COMMAND]`.
+- Lint with `[LINT COMMAND]`.
+- Check types with `[TYPECHECK COMMAND]`.
+- Test with `[TEST COMMAND]`.
+- Build with `[BUILD COMMAND]`.
+
+## Routing
+
+Use global pstack (poteto-mode) for multi-file changes, shared signatures, design or architecture decisions, unknown-cause bugs and performance work. Handle trivial edits directly and verify the result.
+
+Global # Model preferences override pstack defaults.
+
+- Neon orchestrates and reviews code independently.
+- Astra implements code.
+- Opus designs visuals and reviews all designs.
+- Fable designs new multi-screen flows.
+
+## Never Block on the Human
+
+Follow docs/queue.md in order and consult docs/owner-rules.md for decisions. Finish reversible work without waiting for routine confirmation.
+
+- Get approval for new product direction and show mockups at real device sizes for approval before building new screens.
+- Ask before adding dependencies, changing workflows or protections, spending money or changing accounts.
+- Get explicit approval for releases, tags and production deploys.
+- At a real dead end, report the evidence and the smallest decision needed. Continue independent work.
+
+## Implementation
+
+- Group by feature. Keep components, services and utilities inside their feature instead of top-level components/, services/ or utils/.
+- Inject clocks and random seeds so failures can be replayed.
+- Test observable behavior. Never weaken or skip tests to get a green build.
+
+## Game development
+
+- Build a playable vertical slice first. Check art direction and visual hierarchy against approved real-device mockups before expanding content.
+- Support keyboard, gamepad and mouse or touch through menus and gameplay.
+- Set a frame-time budget and measure it on real target hardware. Playwright emulation cannot establish device performance.
+- Run heavy rendering and playtest suites on main, using private GPU runners when needed.
+
+## Delivery
+
+- Work on a branch and run fast checks locally before pushing.
+- Require the fast PR gate and a separate fail-closed commit-authors check for identity and privacy.
+- Link a playable preview of the current PR head. Put private previews behind Cloudflare Access.
+- Follow REVIEW.md. Merge reviewed green PRs directly with a merge commit (`--merge`). Never use `--admin` or force-push.
+- Run heavy browser, game and integration suites once on main after merge. Investigate failures immediately.
+
+## Identity and privacy
+
+- Use [COMMIT AUTHOR] for both author and committer on owner work. Preserve other contributors’ identities.
+- Include a truthful Checked: trailer and omit tool credits.
+- Keep private names, credentials and session links out of public repos, logs, commits and PRs.
+- End owner PR descriptions with Requested by **[OWNER NAME]**
+
+## Learning
+
+- Apply principle-encode-lessons-in-structure to repeated mistakes with a regression test, lint or check script, or a short REVIEW.md rule.
+- Run a short reflect pass at each milestone and update the playbook or docs with durable lessons.

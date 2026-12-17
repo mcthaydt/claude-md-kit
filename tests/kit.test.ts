@@ -1,49 +1,44 @@
-// The kit's own checks, run from the repo root: bun test ./tests/
-// 1. Each kit rules file stays within nine tenths of its Rules length limit (Settings in CLAUDE.md), so a project
-//    has room for its own lines without cutting kit words.
-// 2. The hook files in hooks/ are the ones each kit ships in .claude/hooks/.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { describe, expect, test } from 'vitest';
+import { expect, test } from 'bun:test';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
-const ROOT = join(import.meta.dirname, '..');
-const read = (...path: string[]) => readFileSync(join(ROOT, ...path), 'utf8');
+const read = (path: string) => readFileSync(path, 'utf8');
+const versions = JSON.parse(read('versions.json'));
+const RETIRED_OR_PRIVATE = /\.claude\/|merge_group|rules\.mjs|graphify|superpowers|ruken|mcthaydt/i;
 
-// Rows at 120 columns; an empty line is one row (CLAUDE.md, Settings).
-export const rows = (text: string) =>
-  text.replace(/\n$/, '').split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 120)), 0);
+function assertClean(path: string, allowSlots = false) {
+  const text = read(path).replaceAll('github.com/mcthaydt/claude-md-kit', '');
+  expect(text).not.toMatch(RETIRED_OR_PRIVATE);
+  if (!allowSlots) expect(text).not.toContain('<!-- add-on:');
+}
 
-const FILES: Record<string, string[]> = {
-  'CLAUDE.md': ['CLAUDE.md'], 'REVIEW.md': ['REVIEW.md'],
-  ...Object.fromEntries(['build', 'owner-updates', 'release', 'review', 'staged-path', 'visual-check', 'gauntlet']
-    .map((skill) => [skill, ['.claude', 'skills', skill, 'SKILL.md']])),
-};
-
-test('rows counts lines at 120 columns', () => {
-  expect(rows('a\n\n' + 'b'.repeat(121) + '\n')).toBe(4);
+test('the distribution contains only current templates', () => {
+  expect(versions).toEqual({ base: 22, apps: 15, games: 12 });
+  expect(existsSync('hooks')).toBe(false);
+  const coreFiles = readdirSync('core').sort();
+  expect(coreFiles).toEqual([
+    'agents-md.md', 'claude-md.md', 'one-prompt.md', 'owner-rules-md.md',
+    'queue-md.md', 'review-md.md', 'start-here.md'
+  ]);
+  assertClean('README.md');
+  for (const file of coreFiles) assertClean(`core/${file}`, true);
 });
 
 for (const kit of ['apps', 'games']) {
-  describe(`${kit}: room under every limit`, () => {
-    const settings = /Rules length: [^(]*\(rows at 120 columns: ([^)]*)\)/.exec(read(kit, 'CLAUDE.md'));
-    test('CLAUDE.md names a limit for every rules file', () => {
-      expect(settings).not.toBeNull();
-      const named = settings![1].split(', ').map((item) => item.split(' ')[0]);
-      expect(named.sort()).toEqual(Object.keys(FILES).sort());
-    });
-    const limits = Object.fromEntries((settings?.[1] ?? '').split(', ').map((item) => [item.split(' ')[0], Number(item.split(' ')[1])]));
-    for (const [name, path] of Object.entries(FILES))
-      test(`${name} stays within nine tenths of its limit`, () => {
-        const used = rows(read(kit, ...path));
-        expect([name, used <= Math.floor(limits[name] * 0.9)]).toEqual([name, true]);
-      });
+  test(`${kit} ships a complete project and its version record`, () => {
+    const paths = readdirSync(kit, { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`);
+    const expected = ['.agents/kit-version.json', 'AGENTS.md', 'CLAUDE.md', 'REVIEW.md',
+      'docs/owner-rules.md', 'docs/queue.md',
+      'paste/default-stack.md', 'paste/one-prompt.md'];
+    expect(paths.sort()).toEqual(expected.map(path => `${kit}/${path}`).sort());
+    expect(JSON.parse(read(`${kit}/.agents/kit-version.json`))).toEqual({ base: versions.base, [kit]: versions[kit] });
+    for (const path of paths) assertClean(path);
+    expect(read(`${kit}/paste/one-prompt.md`)).toContain(`tag v${versions.base}`);
+    expect(read(`${kit}/CLAUDE.md`)).toBe(read('core/claude-md.md'));
+    const agents = read(`${kit}/AGENTS.md`);
+    expect(agents.trim().split('\n').length).toBeLessThanOrEqual(70);
+    expect(agents).toContain('poteto-mode');
+    expect(agents).toContain(kit === 'apps' ? 'database migrations' : 'frame-time budget');
+    expect(read(`${kit}/REVIEW.md`)).toContain(kit === 'apps' ? 'permission boundaries' : 'gamepad-only');
   });
 }
-
-describe('hooks: one copy, shipped in both kits', () => {
-  for (const file of ['rules.mjs', 'rules.json', 'rules.test.ts', 'check.mjs', 'launch.mjs', 'permissions.test.ts'])
-    for (const kit of ['apps', 'games'])
-      test(`${kit}/.claude/hooks/${file} equals hooks/${file}`, () => {
-        expect(read(kit, '.claude', 'hooks', file) === read('hooks', file)).toBe(true);
-      });
-});

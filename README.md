@@ -1,11 +1,17 @@
-# claude-md-kit
+# Workflow kit
 
-The files behind three kit pages: CLAUDE.md - Base, and its two add-on pages, CLAUDE.md - Apps and CLAUDE.md - Games.
+Choose `apps/` or `games/`. Each directory combines the shared Base instructions with its project-specific rules.
 
-The One prompt is on the base page. Paste it into a new Claude Code project with the blank filled in for an app or a game, and it fetches that kit from this repo at a pinned tag or commit, the base and its add-on already put together, and sets everything up. You don't copy anything from here by hand.
+Prerequisites: global pstack (install via `npx open-pstack` from https://github.com/michael-denyer/pstack-claude — supplies `poteto-mode`, `Never Block on the Human`, `principle-encode-lessons-in-structure` and `reflect`) and `# Model preferences` in your global agent instructions. No other plugins or skills are required.
 
-- `core/`: the text both kits share.
-- `apps/` and `games/`: each kit's files at the paths they go to in a project, with the blocks you paste in `paste/`.
-- `hooks/`: the rule hooks both kits use, with their tests: `bun test ./hooks/`.
-- `tests/`: the kit's own checks: `bun test ./tests/`. Each rules file stays within nine tenths of its row limit, so a project has room for its own lines, and the hook files in `hooks/` are the ones both kits ship.
-- `versions.json`: the version of Base, Apps and Games. Each kit's `.claude/kit-version.json` records the versions a project carries, so a project is behind when a number here is higher.
+For automatic setup, fill in the three blanks in `paste/one-prompt.md` and send it to your coding agent. It fetches the template at tag `v22`, which must be published before automatic setup can run.
+
+For manual setup, review `paste/default-stack.md`, then copy the five Markdown files and `.agents/kit-version.json` into the project at their existing paths. Fill in the project details, commands and public identity in `AGENTS.md`. Verify global pstack and model preferences. Follow the setup prompt for CI, branch protection and preview access.
+
+- `AGENTS.md` defines how agents work. `CLAUDE.md` points Claude Code to it.
+- `REVIEW.md` describes how to report and re-check findings.
+- `docs/queue.md` tracks upcoming work and `docs/owner-rules.md` records decisions.
+- `core/` holds shared source text with insertion markers. Use the assembled directories for projects.
+- Compare the two numbers in each project's version file with `versions.json` to check for updates.
+
+Run `bun test ./tests/` from this repository's root to check both templates.
