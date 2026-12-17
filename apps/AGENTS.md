@@ -21,13 +21,13 @@ Global # Model preferences override pstack defaults.
 - Neon orchestrates and reviews code independently.
 - Astra implements code.
 - Opus designs visuals and reviews all designs.
-- Fable designs new multi-screen flows.
+- Fable creates specs (asking design questions first) and designs new multi-screen flows.
 
 ## Never Block on the Human
 
 Follow docs/queue.md in order and consult docs/owner-rules.md for decisions. Finish reversible work without waiting for routine confirmation.
 
-- Get approval for new product direction and show mockups at real device sizes for approval before building new screens.
+- Ask design questions before writing specs, get approval for new product direction and show mockups at real device sizes before building new screens.
 - Ask before adding dependencies, changing workflows or protections, spending money or changing accounts.
 - Get explicit approval for releases, tags and production deploys.
 - At a real dead end, report the evidence and the smallest decision needed. Continue independent work.
