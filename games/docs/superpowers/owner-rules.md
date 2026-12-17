@@ -1,5 +1,6 @@
-# Owner rules
+# Owner decisions
 
-Every instruction the owner gives, one dated line each, written in the turn it is given (time from `date`), in the owner's words where they are short. Every session loads this file. A rule that changes how work runs also goes into the owner's own rule-change pull request that turn.
+Record confirmed decisions newest first. Use the actual approval date and link to public-safe evidence. When a decision changes, identify the entry it supersedes.
 
-- [DATE AND TIME]: [THE OWNER'S WORDS]
+| Date (YYYY-MM-DD) | Decision | Reason | Scope | Evidence |
+| --- | --- | --- | --- | --- |
