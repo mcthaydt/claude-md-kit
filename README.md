@@ -15,3 +15,12 @@ For manual setup, review `paste/default-stack.md`, then copy the five Markdown f
 - Compare the two numbers in each project's version file with `versions.json` to check for updates.
 
 Run `bun test ./tests/` from this repository's root to check both templates.
+
+## Effort tiers
+
+Match reasoning effort to task complexity to control usage across roles:
+
+- **Implementation:** `low` for mechanical merges, tiny edits, and doc/snapshot updates; `medium` for standard units and review-fix passes; `high` only for large or high-risk core/architecture units, or after a `medium` attempt fails.
+- **Code review:** `low` for clean merge-delta and tiny-PR reviews; `medium` for standard initial reviews and follow-up delta reviews; `high` only for large or high-risk initial reviews.
+- **Visual design and review:** `low` for small visual delta checks; `medium` for standard UI reviews and plan audits; `high` for major multi-screen visual reviews, full baseline sign-offs, and major architectural audits.
+- **Spec creation:** `medium` for incremental spec updates; `high` for major architectural specs and new multi-screen designs.
