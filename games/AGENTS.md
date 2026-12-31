@@ -35,6 +35,7 @@ Follow docs/queue.md in order and consult docs/owner-rules.md for decisions. Fin
 ## Implementation
 
 - Group by feature. Keep components, services and utilities inside their feature instead of top-level components/, services/ or utils/.
+- Run the Gauntlet loop in docs/gauntlet.md on the first working or playable version, then on each important piece. Show a person after three rounds at most.
 - Inject clocks and random seeds so failures can be replayed.
 - Test observable behavior. Never weaken or skip tests to get a green build.
 

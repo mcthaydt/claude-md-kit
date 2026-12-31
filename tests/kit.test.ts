@@ -12,11 +12,11 @@ function assertClean(path: string, allowSlots = false) {
 }
 
 test('the distribution contains only current templates', () => {
-  expect(versions).toEqual({ base: 22, apps: 15, games: 12 });
+  expect(versions).toEqual({ base: 23, apps: 15, games: 12 });
   expect(existsSync('hooks')).toBe(false);
   const coreFiles = readdirSync('core').sort();
   expect(coreFiles).toEqual([
-    'agents-md.md', 'claude-md.md', 'one-prompt.md', 'owner-rules-md.md',
+    'agents-md.md', 'claude-md.md', 'gauntlet-md.md', 'one-prompt.md', 'owner-rules-md.md',
     'queue-md.md', 'review-md.md', 'start-here.md'
   ]);
   assertClean('README.md');
@@ -28,7 +28,7 @@ for (const kit of ['apps', 'games']) {
     const paths = readdirSync(kit, { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => `${entry.parentPath}/${entry.name}`);
     const expected = ['.agents/kit-version.json', 'AGENTS.md', 'CLAUDE.md', 'REVIEW.md',
-      'docs/owner-rules.md', 'docs/queue.md',
+      'docs/gauntlet.md', 'docs/owner-rules.md', 'docs/queue.md',
       'paste/default-stack.md', 'paste/one-prompt.md'];
     expect(paths.sort()).toEqual(expected.map(path => `${kit}/${path}`).sort());
     expect(JSON.parse(read(`${kit}/.agents/kit-version.json`))).toEqual({ base: versions.base, [kit]: versions[kit] });
@@ -38,6 +38,8 @@ for (const kit of ['apps', 'games']) {
     const agents = read(`${kit}/AGENTS.md`);
     expect(agents.trim().split('\n').length).toBeLessThanOrEqual(70);
     expect(agents).toContain('poteto-mode');
+    expect(agents).toContain('docs/gauntlet.md');
+    expect(read(`${kit}/docs/gauntlet.md`)).toBe(read('core/gauntlet-md.md'));
     expect(agents).toContain(kit === 'apps' ? 'database migrations' : 'frame-time budget');
     expect(read(`${kit}/REVIEW.md`)).toContain(kit === 'apps' ? 'permission boundaries' : 'gamepad-only');
   });
